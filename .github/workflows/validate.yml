@@ -27,3 +27,9 @@ jobs:
 
       - name: Validate application
         run: npm test
+
+      - name: Install browser for end-to-end tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Run end-to-end tests
+        run: npm run test:e2e

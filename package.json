@@ -1,19 +1,39 @@
 {
   "name": "flowerindex",
-  "version": "0.1.0",
+  "version": "0.2.0",
+  "type": "module",
   "private": true,
-  "description": "A private browser-local book for creating procedural imaginary flowers.",
+  "description": "A private local-first living world for creating, cultivating, and publishing imaginary flowers.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/sytelus/flowerindex.git"
   },
   "scripts": {
-    "test": "npm run validate:html && npm run validate:script",
-    "validate:html": "html-validate flowerindex.html",
+    "build": "node scripts/build.mjs",
+    "check": "npm run lint && npm run format:check && npm run validate:generated && npm run validate:html && npm run validate:script && npm run test:unit",
+    "dev": "vite",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "test": "npm run check",
+    "test:all": "npm test && npm run test:e2e",
+    "test:unit": "node --test tests/*.test.mjs",
+    "test:e2e": "playwright test",
+    "validate:generated": "node scripts/build.mjs --check",
+    "validate:html": "html-validate index.html flowerindex.html",
     "validate:script": "node scripts/check-inline-script.mjs"
   },
   "devDependencies": {
-    "html-validate": "11.6.0"
+    "@axe-core/playwright": "4.12.1",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.62.1",
+    "esbuild": "0.28.1",
+    "eslint": "10.8.0",
+    "fake-indexeddb": "6.2.5",
+    "globals": "17.8.0",
+    "html-validate": "11.6.0",
+    "prettier": "3.9.6",
+    "vite": "8.2.0"
   },
   "engines": {
     "node": ">=24.8.0"

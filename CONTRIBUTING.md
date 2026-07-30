@@ -2,50 +2,43 @@
 
 Thanks for helping improve The Flower Index.
 
-## Before starting
-
-For substantial behavior or visual changes, open an issue first so the intended experience and scope can be agreed on. Security problems should follow [SECURITY.md](SECURITY.md) instead of being reported publicly.
-
 ## Local setup
 
 1. Fork or clone the repository.
 2. Install Node.js 24.8 or newer.
 3. Run `npm ci`.
-4. Serve the repository with a local static server and open `flowerindex.html`.
+4. Run `npm run dev` and open the printed local URL.
 
-The app itself has no runtime dependencies. Node packages are development-only and must not be added to the shipped page unless the project deliberately changes architecture.
+The shipped app remains framework-free and has no runtime package dependencies. Development tools build, validate, and test it.
 
 ## Making changes
 
-- Keep the app usable as a standalone static page.
-- Preserve local-only data handling unless a change is explicitly designed, documented, and reviewed otherwise.
-- Treat all saved and entered text as untrusted input. Prefer `textContent` and DOM construction over HTML injection.
-- Maintain keyboard access, visible focus, responsive layouts, dark mode, and reduced-motion behavior.
-- Avoid external fonts, scripts, trackers, and other network dependencies.
-- Update the README, privacy notes, and changelog when behavior or data handling changes.
+- Edit `index.html`, `styles.css`, and files under `src/`; regenerate `flowerindex.html` with `npm run build`.
+- Keep the standalone edition and source edition behaviorally equivalent.
+- Preserve local-only data handling unless a reviewed change deliberately updates that contract.
+- Treat entered and imported text as untrusted. Prefer `textContent` and DOM construction over HTML injection.
+- Keep destructive actions behind clear, untimed confirmation and preserve backup compatibility where possible.
+- Maintain keyboard access, focus visibility and restoration, responsive layouts, themes, reduced motion, and useful text alternatives.
+- Avoid external fonts, scripts, trackers, and other runtime network dependencies.
+- Update the README, privacy notes, architecture notes, tests, and changelog when behavior changes.
 
 ## Validation
 
 Run:
 
 ```powershell
+npm run format
+npm run build
 npm test
+npm run test:e2e
 ```
 
-Then manually verify the affected user flows. A complete smoke pass includes:
+`npm test` deliberately checks the committed standalone file instead of rebuilding it. Run `npm run build` whenever source HTML, CSS, or JavaScript changes. See [docs/TESTING.md](docs/TESTING.md) for test ownership, commands, and the manual release checklist.
 
-- first-run tutorial and dismissal
-- keyboard and touch book navigation
-- required-field validation
-- creating and refining a flower
-- persistence after a reload
-- editing and two-step deletion
-- PNG download
-- narrow and wide layouts
-- light, dark, and reduced-motion preferences
+A complete manual smoke pass should include first-run onboarding, draft recovery and discard confirmation, required-field validation, create/edit/studio history, search/sort/favorites, origin-preserving back navigation, duplicate/delete and dependent-record cleanup, backup/restore, PNG download, reload persistence, narrow and wide layouts, keyboard-only navigation, and light/dark/reduced-motion preferences.
 
 ## Pull requests
 
-Keep each pull request focused. Describe what changed, why it changed, user-visible impact, data or privacy impact, and the checks performed. Do not commit `node_modules`, local editor state, browser profiles, or generated test output.
+Keep pull requests focused. Describe the user-visible change, data/privacy impact, backup compatibility, and checks performed. Do not commit `node_modules`, browser profiles, test output, or local editor state.
 
-By contributing, you affirm that you have the right to submit the work. Because this repository currently has no reuse license, maintainers should select a project license before merging outside contributions whose ownership or redistribution terms need to be explicit.
+Security problems should follow [SECURITY.md](SECURITY.md). Because the repository currently has no reuse license, maintainers should select a project license before accepting contributions whose ownership or redistribution terms require one.

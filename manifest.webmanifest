@@ -1,0 +1,19 @@
+{
+  "name": "The Flower Index",
+  "short_name": "Flower Index",
+  "description": "A private, local-first living world for imagined flowers, lineages, ecology, and field guides.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eee6cf",
+  "theme_color": "#203126",
+  "icons": [
+    {
+      "src": "flower-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["lifestyle", "education", "entertainment"]
+}

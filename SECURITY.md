@@ -19,4 +19,6 @@ Reports involving stored-text injection, same-origin data exposure, unsafe downl
 
 ## Deployment notes
 
-The app has no server component, but a hosted copy inherits the security of its origin. Serve it over HTTPS, avoid mixing unrelated applications on the same origin, and review any future third-party scripts because same-origin JavaScript can access the app's unencrypted `localStorage` data.
+The app has no server component, but a hosted copy inherits the security of its origin. Serve it over HTTPS, avoid mixing unrelated applications on the same origin, and review any future third-party scripts because same-origin JavaScript can access the app's unencrypted localStorage, IndexedDB, recovery, and draft data.
+
+Backup files are treated as untrusted input. Collection records, references, finite numbers, and the complete nested renderer model are normalized before use; user text is rendered as text rather than executable HTML. These controls reduce application risk but do not make a backup safe to open in unrelated software.

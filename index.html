@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Create, illustrate, and keep a private browser-local index of imaginary flowers."
+    />
+    <meta name="theme-color" content="#31473A" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="flower-icon.svg" type="image/svg+xml" />
+    <title>The Flower Index</title>
+    <link rel="stylesheet" href="styles.css?direct&amp;v=4" />
+  </head>
+  <body>
+    <a class="skip-link" href="#app">Skip to the Flower Index</a>
+
+    <div id="app">
+      <section id="screen-cover" class="screen active">
+        <h1 class="visually-hidden">The Flower Index: Imaginary Flowers</h1>
+        <div class="cover-scene">
+          <button class="book-cover" id="coverBook" type="button" aria-label="Open The Flower Index">
+            <span class="cover-frame">
+              <span class="cover-eyebrow">A keeper's guide to</span>
+              <span class="cover-title serif">Imaginary<br />Flowers</span>
+              <span class="cover-rule"></span>
+              <span class="cover-sub">The Flower Index</span>
+              <span class="cover-count" id="coverCount"></span>
+            </span>
+          </button>
+          <p class="cover-hint">Tap the book to open it</p>
+          <div class="cover-actions">
+            <button class="ghost-btn" id="btnResumeDraft" type="button" hidden>
+              Continue unfinished flower
+            </button>
+            <button class="ghost-btn" id="btnHelpCover" type="button">How does this work?</button>
+            <button class="ghost-btn" id="btnDataCover" type="button">Back up or restore</button>
+            <button class="ghost-btn" id="btnThemeCover" type="button">Theme: system</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-book" class="screen">
+        <div class="book-bar">
+          <button class="icon-btn" id="btnToCover" type="button" aria-label="Close the book">✕ Close</button>
+          <h2>The Flower Index</h2>
+          <div class="book-bar-actions">
+            <button class="icon-btn" id="btnLibrary" type="button">Contents</button>
+            <button class="icon-btn" id="btnWorld" type="button">Living index</button>
+            <button class="icon-btn" id="btnDataBook" type="button">Backup</button>
+            <button class="icon-btn" id="btnHelpBook" type="button" aria-label="Show the tutorial">?</button>
+          </div>
+        </div>
+        <div class="book-tools" role="search" aria-label="Filter the book">
+          <label class="search-field"
+            ><span class="visually-hidden">Search flowers</span>
+            <input
+              id="bookSearch"
+              type="search"
+              placeholder="Search flowers, lore, or tags"
+              autocomplete="off"
+            />
+          </label>
+          <label
+            ><span class="visually-hidden">Sort flowers</span>
+            <select id="bookSort">
+              <option value="plate">Plate order</option>
+              <option value="name">Name</option>
+              <option value="newest">Newest</option>
+              <option value="oldest">Oldest</option>
+            </select>
+          </label>
+          <button class="filter-pill" id="btnFavoritesOnly" type="button" aria-pressed="false">
+            Favorites
+          </button>
+          <span class="result-count" id="bookResultCount"></span>
+        </div>
+        <div class="spread" id="spread" aria-live="polite"></div>
+        <div class="book-nav">
+          <button class="nav-arrow" id="btnPrev" type="button" aria-label="Previous page">‹</button>
+          <div class="nav-label" id="navLabel"></div>
+          <button class="nav-arrow" id="btnNext" type="button" aria-label="Next page">›</button>
+        </div>
+      </section>
+
+      <section id="screen-world" class="screen">
+        <div class="sheet world-sheet">
+          <div class="sheet-head world-head">
+            <div>
+              <span class="crumb">Living index</span>
+              <h2 id="worldTitle">The First Garden</h2>
+            </div>
+            <div class="world-head-actions">
+              <label class="compact-field"
+                ><span>World</span
+                ><select id="worldSelect" aria-label="Active world"></select
+              ></label>
+              <button class="btn quiet" id="btnWorldEdit" type="button">Edit world</button>
+              <button class="btn quiet" id="btnWorldNew" type="button">New world</button>
+              <button class="btn quiet" id="btnWorldBack" type="button">Back to the book</button>
+            </div>
+          </div>
+          <p class="lede" id="worldLede">
+            Explore how every specimen belongs to a place, season, lineage, and living system.
+          </p>
+          <nav class="world-tabs" aria-label="Living index views">
+            <button type="button" data-world-view="garden">Garden</button>
+            <button type="button" data-world-view="atlas">Atlas</button>
+            <button type="button" data-world-view="calendar">Calendar</button>
+            <button type="button" data-world-view="lineage">Lineage</button>
+            <button type="button" data-world-view="ecology">Ecology</button>
+            <button type="button" data-world-view="expeditions">Expeditions</button>
+            <button type="button" data-world-view="publish">Publish</button>
+          </nav>
+          <div id="worldPanel" class="world-panel" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section id="screen-library" class="screen">
+        <div class="sheet library-sheet">
+          <div class="sheet-head library-head">
+            <div>
+              <span class="crumb">Table of contents</span>
+              <h2>Your imagined garden</h2>
+            </div>
+            <div class="library-actions">
+              <button class="btn quiet" id="btnLibraryBack" type="button">Back to the book</button>
+              <button class="btn primary" id="btnLibraryNew" type="button">Plant a flower</button>
+            </div>
+          </div>
+          <p class="lede">
+            Search the whole collection, collect favorites, and jump straight to any botanical plate.
+          </p>
+          <div class="library-summary" id="librarySummary"></div>
+          <div class="library-grid" id="libraryGrid" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section id="screen-form" class="screen">
+        <form class="sheet" id="flowerForm" novalidate>
+          <div class="sheet-head">
+            <span class="crumb" id="formCrumb">New entry</span>
+            <h2 id="formTitle">Field notes for a new flower</h2>
+          </div>
+          <p class="lede">
+            Start with a name, its colors, and what you see in your imagination. Everything else can be added
+            now or after the first illustration.
+          </p>
+          <div class="draft-status" id="draftStatus" role="status">
+            Drafts are saved in this browser as you type.
+          </div>
+
+          <fieldset>
+            <legend>Start with the essentials</legend>
+            <div class="grid2">
+              <div class="field" data-field="name">
+                <label for="fName">Flower name <span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="fName"
+                  placeholder="e.g. Moonlace Bellrose"
+                  autocomplete="off"
+                  aria-describedby="fNameError"
+                />
+                <span class="hint-error" id="fNameError"></span>
+              </div>
+              <div class="field" data-field="colors">
+                <label for="fColors">Petal colors <span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="fColors"
+                  placeholder="e.g. silver blue with violet tips"
+                  autocomplete="off"
+                  aria-describedby="fColorsHint fColorsError"
+                />
+                <span class="hint" id="fColorsHint"
+                  >Try “fades to,” “tipped with,” “golden center,” or “veined.”</span
+                >
+                <span class="hint-error" id="fColorsError"></span>
+              </div>
+              <div class="field full" data-field="desc">
+                <label for="fDesc">Full description <span class="req">*</span></label>
+                <textarea
+                  id="fDesc"
+                  aria-describedby="wordCount fDescError"
+                  placeholder="Describe its petal shape, layers, edges, texture, glow, markings, stem, leaves, and story. The more detail you give, the more the illustration can respond."
+                ></textarea>
+                <div class="wordcount" id="wordCount">0 words — no limit</div>
+                <span class="hint-error" id="fDescError"></span>
+              </div>
+            </div>
+          </fieldset>
+
+          <details class="form-section">
+            <summary>World and growing notes <span>Optional</span></summary>
+            <fieldset>
+              <legend class="visually-hidden">World and growing notes</legend>
+              <div class="grid2">
+                <div class="field">
+                  <label for="fWorld">World</label>
+                  <select id="fWorld"></select>
+                </div>
+                <div class="field">
+                  <label for="fRegion">Region</label>
+                  <input type="text" id="fRegion" placeholder="e.g. the Opaline Coast" autocomplete="off" />
+                </div>
+                <div class="field">
+                  <label for="fBiome">Biome</label>
+                  <input type="text" id="fBiome" placeholder="e.g. moonlit salt marsh" autocomplete="off" />
+                </div>
+                <div class="field">
+                  <label for="fHabitat">Habitat</label>
+                  <input
+                    type="text"
+                    id="fHabitat"
+                    placeholder="e.g. misty mountain cliffs"
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="field">
+                  <label for="fLifespan">General lifespan</label>
+                  <input
+                    type="text"
+                    id="fLifespan"
+                    placeholder="e.g. blooms for 200 years"
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="field">
+                  <label for="fBloom">Bloom season</label>
+                  <input
+                    type="text"
+                    id="fBloom"
+                    placeholder="e.g. only during full moons"
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="field">
+                  <label for="fBloomMonths">Bloom months</label>
+                  <input
+                    type="text"
+                    id="fBloomMonths"
+                    placeholder="e.g. March, April, May"
+                    autocomplete="off"
+                  />
+                  <span class="hint">Month names make the bloom calendar precise.</span>
+                </div>
+                <div class="field">
+                  <label for="fHeight">Average height / size</label>
+                  <input
+                    type="text"
+                    id="fHeight"
+                    placeholder="e.g. knee-high, blooms as big as a plate"
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="field">
+                  <label for="fSun">Sunlight needs</label>
+                  <input type="text" id="fSun" placeholder="e.g. moonlight only" autocomplete="off" />
+                </div>
+                <div class="field">
+                  <label for="fWater">Water needs</label>
+                  <input type="text" id="fWater" placeholder="e.g. one dewdrop a day" autocomplete="off" />
+                </div>
+                <div class="field full">
+                  <label for="fPollinators">Pollinators</label>
+                  <input
+                    type="text"
+                    id="fPollinators"
+                    placeholder="e.g. glass-winged moths and curious hummingbirds"
+                    autocomplete="off"
+                  />
+                </div>
+              </div>
+            </fieldset>
+          </details>
+
+          <details class="form-section">
+            <summary>Lore and collection details <span>Optional</span></summary>
+            <fieldset>
+              <legend class="visually-hidden">Lore and collection details</legend>
+              <div class="grid2">
+                <div class="field">
+                  <label for="fFamily">Family</label>
+                  <input type="text" id="fFamily" placeholder="e.g. Astraceae" autocomplete="off" />
+                </div>
+                <div class="field">
+                  <label for="fGenus">Genus</label>
+                  <input type="text" id="fGenus" placeholder="e.g. Lunaflora" autocomplete="off" />
+                </div>
+                <div class="field">
+                  <label for="fEcologyRole">Ecological role</label>
+                  <input
+                    type="text"
+                    id="fEcologyRole"
+                    placeholder="e.g. night-pollinator refuge"
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="field">
+                  <label for="fSci">Scientific-style name</label>
+                  <input type="text" id="fSci" placeholder="e.g. Rosa lunaris" autocomplete="off" />
+                </div>
+                <div class="field">
+                  <label for="fRarity">Rarity</label>
+                  <select id="fRarity">
+                    <option value="">— choose —</option>
+                    <option>Common</option>
+                    <option>Uncommon</option>
+                    <option>Rare</option>
+                    <option>Legendary</option>
+                    <option>Only one exists</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="fFragrance">Fragrance</label>
+                  <input
+                    type="text"
+                    id="fFragrance"
+                    placeholder="e.g. warm vanilla and rain"
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="field">
+                  <label for="fMeaning">Meaning / symbolism</label>
+                  <input
+                    type="text"
+                    id="fMeaning"
+                    placeholder="e.g. given as a promise to return"
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="field">
+                  <label for="fMagic">Magical properties</label>
+                  <input
+                    type="text"
+                    id="fMagic"
+                    placeholder="e.g. its nectar lets you speak to birds"
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="field">
+                  <label for="fOrigin">First discovered</label>
+                  <input
+                    type="text"
+                    id="fOrigin"
+                    placeholder="e.g. in a valley no map remembers"
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="field full">
+                  <label for="fCare">Care instructions</label>
+                  <input
+                    type="text"
+                    id="fCare"
+                    placeholder="e.g. sing to it every Sunday"
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="field full">
+                  <label for="fTaxonomyNotes">Taxonomy notes</label>
+                  <input
+                    type="text"
+                    id="fTaxonomyNotes"
+                    placeholder="e.g. family placement disputed by western keepers"
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="field full">
+                  <label for="fTags">Tags</label>
+                  <input
+                    type="text"
+                    id="fTags"
+                    placeholder="e.g. moonlit, alpine, legendary"
+                    autocomplete="off"
+                  />
+                  <span class="hint">Separate tags with commas.</span>
+                </div>
+                <div class="field full favorite-field">
+                  <input type="checkbox" id="fFavorite" /><label for="fFavorite"
+                    >Add this flower to favorites</label
+                  >
+                </div>
+              </div>
+            </fieldset>
+          </details>
+
+          <div class="form-actions sticky-actions">
+            <button type="button" class="btn quiet" id="btnInspireForm">Inspire me</button>
+            <button type="button" class="btn quiet" id="btnFormCancel">Cancel</button>
+            <button type="submit" class="btn primary" id="btnFormSubmit">Grow the illustration →</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="screen-studio" class="screen">
+        <div class="sheet">
+          <div class="sheet-head">
+            <span class="crumb">Illustration studio</span>
+            <h2 id="studioTitle">Your flower, illustrated</h2>
+          </div>
+          <p class="lede">
+            The index artist read your description and grew this flower in three dimensions — lit, shaded and
+            turned toward you. Adjust anything below, then press it into the book.
+          </p>
+          <div class="studio-command-bar" role="toolbar" aria-label="Illustration actions">
+            <button class="btn quiet" id="btnStudioBack" type="button">Back to notes</button>
+            <div class="history-actions">
+              <button class="btn quiet" id="btnUndo" type="button" disabled>Undo</button>
+              <button class="btn quiet" id="btnRedo" type="button" disabled>Redo</button>
+              <button class="btn quiet" id="btnResetArt" type="button">Reset</button>
+            </div>
+            <button class="btn gold" id="btnStudioSave" type="button">Press into the book</button>
+          </div>
+          <div class="studio-grid">
+            <div class="plate-wrap">
+              <canvas
+                id="studioCanvas"
+                width="900"
+                height="1150"
+                role="img"
+                aria-describedby="studioCanvasDesc"
+                >Illustration of your flower.</canvas
+              >
+              <p class="visually-hidden" id="studioCanvasDesc">
+                An editable botanical illustration generated from your field notes.
+              </p>
+              <div class="read-box">
+                <h4>What the artist read in your words</h4>
+                <div class="chips" id="readChips"></div>
+              </div>
+            </div>
+            <div class="controls" id="studioControls"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-detail" class="screen">
+        <div class="sheet">
+          <div class="sheet-head">
+            <span class="crumb" id="detailPlateNo">Plate no. 1</span>
+            <h2 id="detailName">Flower</h2>
+          </div>
+          <p class="detail-trail" id="detailWorldTrail"></p>
+          <div class="detail-grid">
+            <div>
+              <canvas
+                id="detailCanvas"
+                width="900"
+                height="1150"
+                role="img"
+                aria-describedby="detailCanvasDesc"
+                >Botanical plate of this flower.</canvas
+              >
+              <p class="visually-hidden" id="detailCanvasDesc">
+                A botanical plate with labeled flower features.
+              </p>
+            </div>
+            <div>
+              <dl class="record" id="detailRecord"></dl>
+              <div class="desc-block">
+                <h4>Keeper's description</h4>
+                <div id="detailDesc"></div>
+              </div>
+              <div class="desc-block" id="detailLineageBlock">
+                <h4>Lineage and provenance</h4>
+                <div id="detailLineage"></div>
+              </div>
+            </div>
+          </div>
+          <div class="detail-actions">
+            <button class="btn quiet" id="btnDetailBack" type="button">← Back to the book</button>
+            <button class="btn" id="btnDetailEdit" type="button">✎ Edit this flower</button>
+            <button class="btn quiet" id="btnDetailFavorite" type="button" aria-pressed="false">
+              Favorite
+            </button>
+            <button class="btn quiet" id="btnDetailDuplicate" type="button">Duplicate</button>
+            <button class="btn quiet" id="btnDetailBranch" type="button">Fork a new branch</button>
+            <button class="btn quiet" id="btnDetailCross" type="button">Cross-pollinate</button>
+            <button class="btn quiet" id="btnDetailDownload" type="button">⬇ Save image</button>
+            <button class="btn danger-quiet" id="btnDetailDelete" type="button">Remove from the index</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="overlay hidden" id="tutorial" role="dialog" aria-modal="true" aria-labelledby="tutTitle">
+        <div class="tutorial-card">
+          <h2 id="tutTitle" class="serif">Welcome, keeper</h2>
+          <p class="tsub">
+            The Flower Index is a book of flowers that only exist because you imagine them. Here's how it
+            works:
+          </p>
+          <ol class="tut-steps">
+            <li>
+              <span class="n">1</span
+              ><span
+                ><b>Imagine it.</b> Give the flower a name, its colors, and a description. All other notes are
+                optional.</span
+              >
+            </li>
+            <li>
+              <span class="n">2</span
+              ><span
+                ><b>Grow it.</b> The local reader turns your words into a botanical illustration you can
+                refine.</span
+              >
+            </li>
+            <li>
+              <span class="n">3</span
+              ><span
+                ><b>Keep it safely.</b> Press the finished plate into the book, then export backups whenever
+                you like.</span
+              >
+            </li>
+          </ol>
+          <p class="tsub">
+            Everything stays in this browser unless you explicitly download a backup or image.
+          </p>
+          <button class="btn primary" id="btnTutClose" type="button">Open my index</button>
+        </div>
+      </div>
+
+      <div class="overlay hidden" id="dataDialog" role="dialog" aria-modal="true" aria-labelledby="dataTitle">
+        <div class="tutorial-card data-card">
+          <div class="modal-head">
+            <div>
+              <span class="crumb">Collection care</span>
+              <h2 id="dataTitle" class="serif">Keep your index safe</h2>
+            </div>
+            <button class="icon-btn" id="btnDataClose" type="button" aria-label="Close backup and restore">
+              ✕
+            </button>
+          </div>
+          <p class="tsub">
+            Backups contain the editable flower records and stay on your device unless you move or share the
+            file.
+          </p>
+          <div class="data-actions">
+            <button class="btn primary" id="btnExportBackup" type="button">Download editable backup</button>
+            <button class="btn quiet" id="btnImportBackup" type="button">Restore from backup</button>
+            <button class="btn quiet" id="btnRestoreRecovery" type="button" hidden>
+              Restore previous snapshot
+            </button>
+            <input class="visually-hidden" id="backupFile" type="file" accept="application/json,.json" />
+          </div>
+          <p class="storage-summary" id="storageSummary"></p>
+        </div>
+      </div>
+
+      <div
+        class="overlay hidden"
+        id="worldDialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="worldDialogTitle"
+      >
+        <form class="tutorial-card data-card" id="worldForm">
+          <div class="modal-head">
+            <div>
+              <span class="crumb">World notes</span>
+              <h2 id="worldDialogTitle" class="serif">Create a world</h2>
+            </div>
+            <button class="icon-btn" id="btnWorldDialogClose" type="button" aria-label="Close world editor">
+              Close
+            </button>
+          </div>
+          <div class="grid2 modal-form-grid">
+            <div class="field full">
+              <label for="wName">World name</label><input type="text" id="wName" required maxlength="160" />
+            </div>
+            <div class="field full">
+              <label for="wDescription">Description</label><textarea id="wDescription"></textarea>
+            </div>
+            <div class="field full">
+              <label for="wClimate">Climate and atmosphere</label
+              ><input type="text" id="wClimate" maxlength="500" />
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn quiet" id="btnWorldDialogCancel" type="button">Cancel</button
+            ><button class="btn primary" type="submit">Save world</button>
+          </div>
+        </form>
+      </div>
+
+      <div
+        class="overlay hidden"
+        id="crossDialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="crossDialogTitle"
+      >
+        <form class="tutorial-card data-card" id="crossForm">
+          <div class="modal-head">
+            <div>
+              <span class="crumb">Cultivation bench</span>
+              <h2 id="crossDialogTitle" class="serif">Cross-pollinate two flowers</h2>
+            </div>
+            <button class="icon-btn" id="btnCrossClose" type="button" aria-label="Close cross-pollination">
+              Close
+            </button>
+          </div>
+          <p class="tsub">
+            The local botanical genome blends visible traits, keeps both parent records, and grows a new
+            editable branch.
+          </p>
+          <div class="grid2 modal-form-grid">
+            <div class="field">
+              <label for="crossParentA">First parent</label
+              ><select id="crossParentA" required></select>
+            </div>
+            <div class="field">
+              <label for="crossParentB">Second parent</label
+              ><select id="crossParentB" required></select>
+            </div>
+            <div class="field full">
+              <label for="crossName">Hybrid name <span class="hint">Optional</span></label
+              ><input type="text" id="crossName" maxlength="160" />
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn quiet" id="btnCrossCancel" type="button">Cancel</button
+            ><button class="btn gold" type="submit">Cultivate hybrid</button>
+          </div>
+        </form>
+      </div>
+
+      <div
+        class="overlay hidden"
+        id="confirmDialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="confirmTitle"
+        aria-describedby="confirmMessage"
+      >
+        <div class="tutorial-card confirm-card">
+          <h2 id="confirmTitle" class="serif">Are you sure?</h2>
+          <p class="tsub" id="confirmMessage"></p>
+          <div class="modal-actions">
+            <button class="btn quiet" id="btnConfirmCancel" type="button">Cancel</button>
+            <button class="btn danger-quiet" id="btnConfirmAccept" type="button">Confirm</button>
+          </div>
+        </div>
+      </div>
+      <div id="toast" role="status"></div>
+    </div>
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>

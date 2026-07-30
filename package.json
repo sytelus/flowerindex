@@ -1,0 +1,22 @@
+{
+  "name": "flowerindex",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A private browser-local book for creating procedural imaginary flowers.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sytelus/flowerindex.git"
+  },
+  "scripts": {
+    "test": "npm run validate:html && npm run validate:script",
+    "validate:html": "html-validate flowerindex.html",
+    "validate:script": "node scripts/check-inline-script.mjs"
+  },
+  "devDependencies": {
+    "html-validate": "11.6.0"
+  },
+  "engines": {
+    "node": ">=24.8.0"
+  },
+  "license": "UNLICENSED"
+}

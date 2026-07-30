@@ -1,3 +1,10 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Create, illustrate, and keep a private browser-local index of imaginary flowers.">
+<meta name="theme-color" content="#31473A">
 <title>The Flower Index</title>
 <style>
   :root{
@@ -30,6 +37,9 @@
   }
 
   *{ box-sizing:border-box; }
+  .visually-hidden{ position:absolute!important; width:1px!important; height:1px!important; padding:0!important;
+    margin:-1px!important; overflow:hidden!important; clip:rect(0,0,0,0)!important;
+    white-space:nowrap!important; border:0!important; }
   html,body{ margin:0; padding:0; }
   body{
     background:radial-gradient(120% 90% at 50% 0%, var(--desk) 0%, var(--desk-deep) 100%);
@@ -63,6 +73,7 @@
   #screen-cover{ justify-content:center; padding:5vh 20px 8vh; text-align:center; }
   .cover-scene{ display:flex; flex-direction:column; align-items:center; gap:22px; }
   .book-cover{
+    appearance:none; border:0; color:inherit;
     width:min(78vw,360px); aspect-ratio:3/4.1;
     background:linear-gradient(105deg,rgba(255,255,255,.07),rgba(0,0,0,.14)),
       linear-gradient(160deg,#3B5346,#2A3D31 60%,#243529);
@@ -236,6 +247,7 @@
   .tutorial-card h2{ margin:0 0 4px; font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
     font-style:italic; font-weight:600; font-size:1.5rem; }
   .tutorial-card .tsub{ color:var(--ink-soft); font-size:.9rem; margin:0 0 18px; }
+  .tutorial-card>.btn{ width:100%; }
   .tut-steps{ list-style:none; margin:0 0 20px; padding:0; display:flex; flex-direction:column; gap:14px; }
   .tut-steps li{ display:flex; gap:14px; align-items:flex-start; line-height:1.5; font-size:.95rem; }
   .tut-steps .n{ flex:0 0 30px; height:30px; border-radius:50%; background:var(--moss-deep);
@@ -248,35 +260,38 @@
   #toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
   @media (prefers-reduced-motion:reduce){ *{ animation:none!important; transition:none!important; } }
 </style>
+</head>
+<body>
 
 <div id="app">
   <section id="screen-cover" class="screen active">
+    <h1 class="visually-hidden">The Flower Index: Imaginary Flowers</h1>
     <div class="cover-scene">
-      <div class="book-cover" id="coverBook" role="button" tabindex="0" aria-label="Open The Flower Index">
-        <div class="cover-frame">
-          <div class="cover-eyebrow">A keeper's guide to</div>
-          <h1 class="cover-title serif">Imaginary<br>Flowers</h1>
-          <div class="cover-rule"></div>
-          <div class="cover-sub">The Flower Index</div>
-          <div class="cover-count" id="coverCount"></div>
-        </div>
-      </div>
+      <button class="book-cover" id="coverBook" type="button" aria-label="Open The Flower Index">
+        <span class="cover-frame">
+          <span class="cover-eyebrow">A keeper's guide to</span>
+          <span class="cover-title serif">Imaginary<br>Flowers</span>
+          <span class="cover-rule"></span>
+          <span class="cover-sub">The Flower Index</span>
+          <span class="cover-count" id="coverCount"></span>
+        </span>
+      </button>
       <p class="cover-hint">Tap the book to open it</p>
-      <button class="ghost-btn" id="btnHelpCover">How does this work?</button>
+      <button class="ghost-btn" id="btnHelpCover" type="button">How does this work?</button>
     </div>
   </section>
 
   <section id="screen-book" class="screen">
     <div class="book-bar">
-      <button class="icon-btn" id="btnToCover" aria-label="Close the book">✕ Close</button>
+      <button class="icon-btn" id="btnToCover" type="button" aria-label="Close the book">✕ Close</button>
       <h2>The Flower Index</h2>
-      <button class="icon-btn" id="btnHelpBook" aria-label="Show the tutorial">?</button>
+      <button class="icon-btn" id="btnHelpBook" type="button" aria-label="Show the tutorial">?</button>
     </div>
     <div class="spread" id="spread" aria-live="polite"></div>
     <div class="book-nav">
-      <button class="nav-arrow" id="btnPrev" aria-label="Previous page">‹</button>
+      <button class="nav-arrow" id="btnPrev" type="button" aria-label="Previous page">‹</button>
       <div class="nav-label" id="navLabel"></div>
-      <button class="nav-arrow" id="btnNext" aria-label="Next page">›</button>
+      <button class="nav-arrow" id="btnNext" type="button" aria-label="Next page">›</button>
     </div>
   </section>
 
@@ -387,7 +402,7 @@
         lit, shaded and turned toward you. Adjust anything below, then press it into the book.</p>
       <div class="studio-grid">
         <div class="plate-wrap">
-          <canvas id="studioCanvas" width="900" height="1150" aria-label="Illustration of your flower"></canvas>
+          <canvas id="studioCanvas" width="900" height="1150">Illustration of your flower.</canvas>
           <div class="read-box">
             <h4>What the artist read in your words</h4>
             <div class="chips" id="readChips"></div>
@@ -405,17 +420,17 @@
         <h2 id="detailName">Flower</h2>
       </div>
       <div class="detail-grid">
-        <div><canvas id="detailCanvas" width="900" height="1150" aria-label="Botanical plate of this flower"></canvas></div>
+        <div><canvas id="detailCanvas" width="900" height="1150">Botanical plate of this flower.</canvas></div>
         <div>
           <dl class="record" id="detailRecord"></dl>
           <div class="desc-block"><h4>Keeper's description</h4><div id="detailDesc"></div></div>
         </div>
       </div>
       <div class="detail-actions">
-        <button class="btn quiet" id="btnDetailBack">← Back to the book</button>
-        <button class="btn" id="btnDetailEdit">✎ Edit this flower</button>
-        <button class="btn quiet" id="btnDetailDownload">⬇ Save image</button>
-        <button class="btn danger-quiet" id="btnDetailDelete">Remove from the index</button>
+        <button class="btn quiet" id="btnDetailBack" type="button">← Back to the book</button>
+        <button class="btn" id="btnDetailEdit" type="button">✎ Edit this flower</button>
+        <button class="btn quiet" id="btnDetailDownload" type="button">⬇ Save image</button>
+        <button class="btn danger-quiet" id="btnDetailDelete" type="button">Remove from the index</button>
       </div>
     </div>
   </section>
@@ -433,7 +448,7 @@
         <li><span class="n">5</span><span><b>Press it into the book.</b> Your flower gets its own page — tap any page to open its full record, edit it, or save its portrait.</span></li>
       </ol>
       <p class="tsub">Everything is kept in this browser on this device. Tap <b>?</b> anytime to read this again.</p>
-      <button class="btn primary" id="btnTutClose" style="width:100%">Got it — let me in 🌿</button>
+      <button class="btn primary" id="btnTutClose" type="button">Got it — let me in 🌿</button>
     </div>
   </div>
   <div id="toast" role="status"></div>
@@ -1776,3 +1791,5 @@ if(!state.seenTutorial) $('tutorial').classList.remove('hidden');
 
 
 </script>
+</body>
+</html>
